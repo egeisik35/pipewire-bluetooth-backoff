@@ -22,8 +22,9 @@ Measured with a Bluetooth mouse while the computer was playing audio:
 | | Mouse updates per second | Audio packets per second |
 |---|---|---|
 | Phone silent | 114 | 47 |
-| Phone in use, without the patch | about 38 | about 23 |
-| Phone in use, with the patch | 113–115 | 2–8 |
+| Phone call, without the patch | about 40 | about 23 |
+| Phone playing a video, without the patch | about 38 | not measured |
+| Phone playing a video, with the patch | 113–115 | 2–8 |
 
 The mouse can still be slower for a moment right when the headphones switch. You don't hear the missing audio packets, because the headphones are playing the phone.
 
@@ -76,7 +77,7 @@ journalctl --user -fu wireplumber
 - Used on one setup so far: MediaTek MT7922, soundcore Liberty 5 Pro (AAC), Logitech M650 L, PipeWire 1.6.12, Linux 7.4. Other Bluetooth devices share the radio in the same way, but only a mouse has been measured. Reports from other hardware are welcome.
 - The 1.6 patch applies to 1.5.81 through 1.6.12. The other patch is for the development version (1.7.0).
 - It only affects normal music playback (A2DP). Lag while the headset microphone is in use is a different problem, and so is audio that stutters when a mouse connects.
-- On a very weak connection it can drop a little more audio than stock PipeWire.
+- On a poor connection it drops more audio than stock PipeWire. In a simulation of a permanently slow link, 86% of the packets were sent instead of 97%.
 
 ## License
 

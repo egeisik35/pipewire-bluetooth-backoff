@@ -23,13 +23,15 @@ echo "Building the Bluetooth plugin of PipeWire $version"
 curl -sfL -o source.tar "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/$version/pipewire-$version.tar.gz"
 tar xf source.tar --strip-components=1
 
+patched=
 for patch in "$here"/patches/*.patch; do
 	if patch -p1 --dry-run -s < "$patch" > /dev/null; then
 		patch -p1 -s < "$patch"
+		patched=yes
 		break
 	fi
 done
-if [ ! -e spa/plugins/bluez5/tx-backoff.h ]; then
+if [ -z "$patched" ]; then
 	echo "The patch does not fit PipeWire $version, nothing was changed." >&2
 	exit 1
 fi
@@ -39,6 +41,7 @@ if ! command -v meson > /dev/null; then
 	venv/bin/pip -q --disable-pip-version-check install meson
 	PATH=$work/venv/bin:$PATH
 fi
+cp "$here"/src/* spa/plugins/bluez5/
 meson setup build -Dbuildtype=release -Dauto_features=disabled -Dsession-managers='[]' \
 	-Dexamples=disabled -Dtests=disabled -Dspa-plugins=enabled -Ddbus=enabled \
 	-Dlibusb=enabled -Dudev=enabled -Dbluez5=enabled \

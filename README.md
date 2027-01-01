@@ -1,21 +1,23 @@
 # pipewire-bluetooth-backoff
 
-Fixes Bluetooth mouse lag on Linux that starts when multipoint headphones or earbuds switch to your phone.
+Keeps Bluetooth headphones that are busy with another device from slowing down everything else on the same Bluetooth adapter.
+
+The typical case: multipoint headphones switch to your phone, and the Bluetooth mouse on your Linux computer starts to lag.
 
 ## The problem
 
-- Your headphones are connected to both your computer and your phone.
-- Your computer is playing audio. The phone rings or plays a video, and the headphones switch to it.
-- The Bluetooth mouse on the computer starts to stutter. The touchpad and wired mice are fine.
+- Headphones or earbuds are connected to both the computer and a phone.
+- The computer is playing audio. The phone rings or plays a video, and the headphones switch to it.
+- Other Bluetooth devices on the computer, such as a mouse, keyboard or game controller, can start to lag or stutter. Touchpads and wired devices are fine.
 - It stops when the phone stops or the computer's audio is paused.
 
-While the headphones are busy with the phone, they are slow to acknowledge the audio packets the computer keeps sending. The Bluetooth adapter repeats each packet until it is acknowledged. That takes up nearly all radio time, and the mouse shares the same radio.
+While the headphones are busy with the phone, they are slow to acknowledge the audio packets the computer keeps sending. The Bluetooth adapter repeats each packet until it is acknowledged. That takes up nearly all radio time, which all devices on the adapter share.
 
 ## The fix
 
 A small patch for PipeWire's Bluetooth plugin. When a packet has been stuck for 100 ms, PipeWire stops sending the whole stream and only sends single packets, with growing gaps in between. Once they get through quickly again, normal playback continues. There is no background service, and nothing changes while the connection is fine.
 
-Measured on my laptop with audio playing:
+Measured with a Bluetooth mouse while the computer was playing audio:
 
 | | Mouse updates per second | Audio packets per second |
 |---|---|---|
@@ -63,9 +65,15 @@ systemctl --user restart wireplumber
 journalctl --user -fu wireplumber
 ```
 
+## Code
+
+- `src/tx-backoff.h`: decides which packets to send
+- `src/test-tx-backoff.c`: its tests
+- `patches/`: the changes that connect it to PipeWire's `media-sink.c`
+
 ## Limits
 
-- Used on one setup so far: MediaTek MT7922, soundcore Liberty 5 Pro (AAC), Logitech M650 L, PipeWire 1.6.12, Linux 7.4. Reports from other hardware are welcome.
+- Used on one setup so far: MediaTek MT7922, soundcore Liberty 5 Pro (AAC), Logitech M650 L, PipeWire 1.6.12, Linux 7.4. Other Bluetooth devices share the radio in the same way, but only a mouse has been measured. Reports from other hardware are welcome.
 - The 1.6 patch applies to 1.5.81 through 1.6.12. The other patch is for the development version (1.7.0).
 - It only affects normal music playback (A2DP). Lag while the headset microphone is in use is a different problem, and so is audio that stutters when a mouse connects.
 - On a very weak connection it can drop a little more audio than stock PipeWire.

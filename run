@@ -1,0 +1,10 @@
+#!/bin/sh
+# Start WirePlumber with the patched plugin, or with the stock one if PipeWire was updated.
+dir=$HOME/.local/lib/bluez5-backoff
+if sha256sum --status -c "$dir/system.sha256"; then
+	export SPA_PLUGIN_DIR="$dir/plugins"
+else
+	systemd-run --user --quiet --on-active=60 notify-send "Bluetooth backoff is off" \
+		"PipeWire was updated. Run $(cat "$dir/source")/install.sh to turn it back on."
+fi
+exec /usr/bin/wireplumber "$@"
